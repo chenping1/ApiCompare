@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>AI Coding Plan 对比工具 - 国内主流AI平台套餐对比</title>
+    <link rel="stylesheet" href="styles/shared.css"/>
+</head>
+<body>
+    <div class="container">
+        <nav class="page-nav">
+            <a href="index.html" class="page-tab active">国内 Coding Plan</a>
+            <div class="settings-wrapper">
+                <button class="settings-btn" id="settingsBtn" title="设置">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+                <div class="settings-panel" id="settingsPanel" hidden>
+                    <div class="settings-panel-title">显示设置</div>
+                    <div class="settings-toggle-row">
+                        <label for="ultraWideToggle">超宽屏模式</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="ultraWideToggle"/>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="header">
+            <a href="https://github.com" target="_blank" class="github-link">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path>
+                </svg>
+                <span>GitHub</span>
+            </a>
+            <h1>AI Coding Plan 对比</h1>
+            <div class="update-date">更新日期 2025.1</div>
+            <div class="subtitle">火山引擎方舟、阿里云百炼、Kimi、智谱、MiniMax Coding Plan，全面对比</div>
+            <div class="models">支持 Doubao Seed 2.0，Qwen 3.5，MiniMax M2.5、GLM-5、Kimi-k2.5 等模型</div>
+        </div>
+
+        <div class="promo-banner">
+            <div class="promo-icon">💡</div>
+            <div class="promo-content">
+                <div class="promo-title">推荐说明</div>
+                <div class="promo-desc">本页跳转链接带有专属推荐码，通过链接购买您可享优惠，我也能获得少量推荐奖励，感谢支持！</div>
+            </div>
+        </div>
+
+        <div class="recommendations" id="recommendations"></div>
+
+        <hr class="section-divider"/>
+
+        <div class="filter-bar">
+            <div class="filter-dropdown">
+                <button class="filter-btn" id="vendorBtn">
+                    <span>平台</span>
+                    <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+                    <span class="count" id="vendorCount" style="display: none;">0</span>
+                </button>
+                <div class="dropdown-menu" id="vendorDropdown">
+                    <div class="dropdown-section">
+                        <div class="checkbox-group" id="vendorCheckboxes"></div>
+                    </div>
+                    <div class="dropdown-actions">
+                        <button class="dropdown-btn secondary" onclick="resetVendorFilter()">重置</button>
+                        <button class="dropdown-btn primary" onclick="closeAllDropdowns()">确定</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-dropdown">
+                <button class="filter-btn" id="typeBtn">
+                    <span>类型</span>
+                    <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+                    <span class="count" id="typeCount" style="display: none;">0</span>
+                </button>
+                <div class="dropdown-menu" id="typeDropdown">
+                    <div class="dropdown-section">
+                        <div class="checkbox-group" id="typeCheckboxes"></div>
+                    </div>
+                    <div class="dropdown-actions">
+                        <button class="dropdown-btn secondary" onclick="resetTypeFilter()">重置</button>
+                        <button class="dropdown-btn primary" onclick="closeAllDropdowns()">确定</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-dropdown">
+                <button class="filter-btn" id="monthlyPriceBtn">
+                    <span>包月价格</span>
+                    <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+                    <span class="count" id="monthlyPriceCount" style="display: none;">●</span>
+                </button>
+                <div class="dropdown-menu" id="monthlyPriceDropdown">
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">包月价格区间 (元)</div>
+                        <div class="price-slider-container">
+                            <div class="price-slider">
+                                <div class="slider-track"></div>
+                                <div class="slider-range" id="monthlyPriceRange"></div>
+                                <div class="slider-thumb" id="monthlyPriceThumbMin" data-type="min"></div>
+                                <div class="slider-thumb" id="monthlyPriceThumbMax" data-type="max"></div>
+                            </div>
+                            <div class="slider-values">
+                                <span class="slider-value" id="monthlyPriceMin">¥0</span>
+                                <span class="slider-value" id="monthlyPriceMax">¥500</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dropdown-actions">
+                        <button class="dropdown-btn secondary" onclick="resetMonthlyPriceFilter()">重置</button>
+                        <button class="dropdown-btn primary" onclick="closeAllDropdowns()">确定</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-dropdown">
+                <button class="filter-btn" id="modelBtn">
+                    <span>模型</span>
+                    <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+                    <span class="count" id="modelCount" style="display: none;">0</span>
+                </button>
+                <div class="dropdown-menu" id="modelDropdown">
+                    <div class="dropdown-section">
+                        <div class="checkbox-group" id="modelCheckboxes"></div>
+                    </div>
+                    <div class="dropdown-actions">
+                        <button class="dropdown-btn secondary" onclick="resetModelFilter()">重置</button>
+                        <button class="dropdown-btn primary" onclick="closeAllDropdowns()">确定</button>
+                    </div>
+                </div>
+            </div>
+
+            <button class="reset-btn" onclick="resetAllFilters()">重置筛选</button>
+
+            <div class="stats-bar">
+                显示 <strong id="displayCount">0</strong> / <strong id="totalCount">0</strong> 个套餐
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="sticky-first sortable" data-sort="vendor">平台</th>
+                            <th class="sticky-second sortable" data-sort="plan">套餐</th>
+                            <th class="sortable" data-sort="type">类型</th>
+                            <th>跳转链接</th>
+                            <th class="sortable" data-sort="firstMonth">首月价格</th>
+                            <th class="sortable" data-sort="monthly">连续包月</th>
+                            <th class="sortable" data-sort="quarterly">连续包季</th>
+                            <th class="sortable" data-sort="yearly">连续包年</th>
+                            <th>支持模型</th>
+                            <th class="sortable" data-sort="hourlyRequests">5小时请求数</th>
+                            <th class="sortable" data-sort="weeklyRequests">每周请求数</th>
+                            <th class="sortable" data-sort="monthlyRequests">每月总请求数</th>
+                            <th class="sortable" data-sort="tokenLimit">Token上限</th>
+                            <th>其他权益</th>
+                            <th>备注</th>
+                        </tr>
+                    </thead>
+                    <tbody id="plansTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <div class="empty-state-icon">📊</div>
+            <div class="empty-state-text">没有符合条件的套餐</div>
+            <div class="empty-state-hint">请调整筛选条件或重置筛选</div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

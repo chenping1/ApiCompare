@@ -1,18 +1,98 @@
 const CONFIG = {
-    pageTitle: 'AI Coding Plan 对比',
-    updateDate: '2025.1',
-    subtitle: '火山引擎方舟、阿里云百炼、Kimi、智谱、MiniMax Coding Plan，全面对比',
-    models: '支持 Doubao Seed 2.0，Qwen 3.5，MiniMax M2.5、GLM-5、Kimi-k2.5 等模型',
+    pageTitle: 'AI Coding Plan 套餐对比',
+    updateDate: '2026.4.15',
+    subtitle: '国内外AI研发平台对比：海外(USD) - GitHub Copilot, OpenAI Codex, Cursor, Replit vs 国产(CNY) - 火山,阿里云,智谱,Kimi',
+    models: '模型对比：GPT-Codex, Claude-Coding, Cursor-Editor, Replit-AI 以及国产大模型',
     
     recommendations: [
         {
+            name: 'GitHub Copilot',
+            rating: 4.9,
+            link: 'https://github.com/features/copilot',
+            reasons: [
+                '<strong>代码补全</strong> 行业标杆 (USD)',
+                'IDE深度集成体验',
+                '编程语法预测最精准'
+            ]
+        },
+        {
+            name: 'OpenAI Codex',
+            rating: 4.8,
+            link: 'https://openai.com/research/codex',
+            reasons: [
+                '<strong>GPT-4 Code</strong> 代码理解力强 (USD)',
+                '自然语言到代码转换',
+                '多语言支持最广'
+            ]
+        },
+        {
+            name: 'Anthropic Claude',
+            rating: 4.7,
+            link: 'https://anthropic.com/',
+            reasons: [
+                '<strong>Claude 3.5 Sonnet</strong> 代码准确度高 (USD)',
+                '安全性与可靠性强',
+                '上下文窗口大，分析能力强'
+            ]
+        },
+        {
+            name: 'Cursor AI Editor',
+            rating: 4.6,
+            link: 'https://cursor.sh/',
+            reasons: [
+                '<strong>AI编辑器</strong> 深度集成开发体验 (USD)',
+                '实时代码建议',
+                '本地化响应快'
+            ]
+        },
+        {
+            name: 'Replit AI',
+            rating: 4.4,
+            link: 'https://replit.com/',
+            reasons: [
+                '<strong>在线编程</strong> 便捷云端开发 (USD)',
+                '协作功能完善',
+                '教育开发者友好'
+            ]
+        },
+        {
+            name: 'Codeium AI',
+            rating: 4.5,
+            link: 'https://codeium.com/',
+            reasons: [
+                '<strong>免费用法</strong> 性价比领先 (USD)',
+                '多语言支持',
+                '响应速度快'
+            ]
+        },
+        {
+            name: 'Amazon CodeWhisperer',
+            rating: 4.3,
+            link: 'https://aws.amazon.com/codewhisperer/',
+            reasons: [
+                '<strong>AWS集成</strong> 云服务紧密配合 (USD)',
+                '安全合规保障',
+                '企业级安全'
+            ]
+        },
+        {
+            name: 'Google Duet AI',
+            rating: 4.2,
+            link: 'https://workspace.google.com/ai/',
+            reasons: [
+                '<strong>G-suite</strong> 办公开发协同 (USD)',
+                'Workspace深度整合',
+                '多模态支持'
+            ]
+        },
+        {
             name: '火山引擎方舟',
-            rating: 5,
+            rating: 5.0,
             link: 'https://www.volcengine.com/',
             reasons: [
-                '<strong>Doubao Seed 2.0</strong> 模型能力强',
-                '请求次数多，价格实惠',
-                '支持多种编程语言'
+                '<strong>Doubao 2.0</strong> 模型功能强大 (CNY)',
+                '国内访问速度最快',
+                '高性价比'
             ]
         },
         {
@@ -20,36 +100,315 @@ const CONFIG = {
             rating: 4.5,
             link: 'https://bailian.console.aliyun.com/',
             reasons: [
-                '<strong>Qwen 3.5</strong> 模型性能优秀',
-                'Token上限较高',
-                '阿里云生态完善'
+                '<strong>Qwen 3.5</strong> 性能突出 (CNY)',
+                'Token上限大, 适合开发',
+                '阿里云生态'
             ]
         },
         {
             name: '智谱AI',
-            rating: 4,
+            rating: 4.0,
             link: 'https://open.bigmodel.cn/',
             reasons: [
-                '<strong>GLM-5</strong> 中文能力强',
-                '国内领先的大模型平台',
-                'API调用稳定'
+                '<strong>GLM-5</strong> 中文语义佳 (CNY)',
+                '国产模型技术扎实',
+                'API稳定'
             ]
         },
         {
-            name: 'Kimi',
-            rating: 4,
+            name: 'Kimi平台',
+            rating: 4.0,
             link: 'https://kimi.moonshot.cn/',
             reasons: [
-                '<strong>Kimi-k2.5</strong> 长文本处理优秀',
-                '免费额度较多',
-                '适合日常使用'
+                '<strong>Kimi-k2.5</strong> 长文本强 (CNY)',
+                '免费额度多',
+                '日常开发好用'
+            ]
+        },
+        {
+            name: 'MiniMax',
+            rating: 4.0,
+            link: 'https://www.minimaxi.com/',
+            reasons: [
+                '<strong>MiniMax M2.5</strong> 性价比优 (CNY)',
+                '小团队应用好'
             ]
         }
     ],
 
     plans: [
         {
-            vendor: '火山引擎方舟',
+            vendor: 'GitHub Copilot (USD)',
+            vendorLink: 'https://github.com/features/copilot',
+            plan: 'Individual',
+            type: 'coding-plan',
+            purchaseLink: 'https://github.com/features/copilot/pricing',
+            firstMonth: null,
+            monthly: 10,
+            quarterly: null,
+            yearly: 100,
+            models: ['GPT-Code Completion', 'Context Awareness'],
+            hourlyRequests: 30000,
+            weeklyRequests: 210000,
+            monthlyRequests: 900000,
+            tokenLimit: 800,
+            benefits: ['IDE集成', '实时补全', '跨文件引用'],
+            note: '个人开发者推荐 ($10/month)'
+        },
+        {
+            vendor: 'GitHub Copilot (USD)',
+            vendorLink: 'https://github.com/features/copilot',
+            plan: 'Business',
+            type: 'coding-plan',
+            purchaseLink: 'https://github.com/features/copilot/pricing',
+            firstMonth: null,
+            monthly: 19,
+            quarterly: null,
+            yearly: 209,
+            models: ['GPT-Business Logic', 'Team Context'],
+            hourlyRequests: 60000,
+            weeklyRequests: 420000,
+            monthlyRequests: 1800000,
+            tokenLimit: 1600,
+            benefits: ['企业级安全', '权限管控', '账务中心'],
+            note: '团队协作推荐 ($19/month)'
+        },
+        {
+            vendor: 'GitHub Copilot (USD)',
+            vendorLink: 'https://github.com/features/copilot',
+            plan: 'Enterprise',
+            type: 'coding-plan',
+            purchaseLink: 'https://github.com/features/copilot/pricing',
+            firstMonth: null,
+            monthly: 39,
+            quarterly: null,
+            yearly: 429,
+            models: ['Custom Code Models', 'Private Deployment'],
+            hourlyRequests: 150000,
+            weeklyRequests: 1050000,
+            monthlyRequests: 4500000,
+            tokenLimit: 4000,
+            benefits: ['私有化部署', '定制化', '专属客服'],
+            note: '企业级部署 ($39/month)'
+        },
+        {
+            vendor: 'OpenAI Codex (USD)',
+            vendorLink: 'https://platform.openai.com/playground',
+            plan: 'Codex Basics',
+            type: 'coding-plan',
+            purchaseLink: 'https://platform.openai.com/account/usage',
+            firstMonth: null,
+            monthly: 20,
+            quarterly: null,
+            yearly: 200,
+            models: ['GPT-3.5 Turbo Codex', 'Code Davinci'],
+            hourlyRequests: 10000,
+            weeklyRequests: 70000,
+            monthlyRequests: 300000,
+            tokenLimit: 500,
+            benefits: ['API调用', '多语言支持', '基础补全'],
+            note: '代码生成入门 ($20/month)'
+        },
+        {
+            vendor: 'OpenAI Codex (USD)',
+            vendorLink: 'https://platform.openai.com/playground',
+            plan: 'Codex Pro',
+            type: 'coding-plan',
+            purchaseLink: 'https://platform.openai.com/account/usage',
+            firstMonth: null,
+            monthly: 89,
+            quarterly: null,
+            yearly: 890,
+            models: ['GPT-4 Code Extended', 'Adv Code Reasoning'],
+            hourlyRequests: 25000,
+            weeklyRequests: 175000,
+            monthlyRequests: 750000,
+            tokenLimit: 1500,
+            benefits: ['高级推理', '函数调用', '智能重构'],
+            note: '专业开发加速 ($89/month)'
+        },
+        {
+            vendor: 'Anthropic Claude (USD)',
+            vendorLink: 'https://www.anthropic.com/',
+            plan: 'Claude Pro Code',
+            type: 'coding-plan',
+            purchaseLink: 'https://www.anthropic.com/pricing',
+            firstMonth: null,
+            monthly: 25,
+            quarterly: null,
+            yearly: 250,
+            models: ['Claude Sonnet Code', 'Safety Reasoning'],
+            hourlyRequests: 8000,
+            weeklyRequests: 56000,
+            monthlyRequests: 240000,
+            tokenLimit: 400,
+            benefits: ['安全审计', '代码分析', '架构解读'],
+            note: '安全代码首选 ($25/month)'
+        },
+        {
+            vendor: 'Anthropic Claude (USD)',
+            vendorLink: 'https://www.anthropic.com/',
+            plan: 'Claude Team Coding',
+            type: 'coding-plan',
+            purchaseLink: 'https://www.anthropic.com/pricing',
+            firstMonth: null,
+            monthly: 100,
+            quarterly: null,
+            yearly: 1000,
+            models: ['Claude Opus Advanced', 'Team Collaboration'],
+            hourlyRequests: 35000,
+            weeklyRequests: 245000,
+            monthlyRequests: 1050000,
+            tokenLimit: 1400,
+            benefits: ['团队协同', '代码标准化', '质量分析'],
+            note: '团队开发规范 ($100/month)'
+        },
+        {
+            vendor: 'Cursor AI Editor (USD)',
+            vendorLink: 'https://cursor.sh/',
+            plan: 'Editor Pro',
+            type: 'coding-plan',
+            purchaseLink: 'https://cursor.sh/',
+            firstMonth: 2,
+            monthly: 20,
+            quarterly: null,
+            yearly: 200,
+            models: ['GPT-4T Cursor AI', 'Project Context'],
+            hourlyRequests: 15000,
+            weeklyRequests: 105000,
+            monthlyRequests: 450000,
+            tokenLimit: 600,
+            benefits: ['智能编辑', 'AI助手', '实时建议'],
+            note: 'IDE增强体验 ($20/month)'
+        },
+        {
+            vendor: 'Cursor AI Editor (USD)',
+            vendorLink: 'https://cursor.sh/',
+            plan: 'Professional',
+            type: 'coding-plan',
+            purchaseLink: 'https://cursor.sh/',
+            firstMonth: null,
+            monthly: 50,
+            quarterly: null,
+            yearly: 500,
+            models: ['Advanced GPT-4 Cursor', 'Project Intelligence'],
+            hourlyRequests: 40000,
+            weeklyRequests: 280000,
+            monthlyRequests: 1200000,
+            tokenLimit: 1200,
+            benefits: ['项目分析', '智能重构', 'AI调试'],
+            note: '专业开发加速 ($50/month)'
+        },
+        {
+            vendor: 'Replit AI (USD)',
+            vendorLink: 'https://replit.com/',
+            plan: 'Hacker Tier',
+            type: 'coding-plan',
+            purchaseLink: 'https://replit.com/ai',
+            firstMonth: null,
+            monthly: 7,
+            quarterly: null,
+            yearly: 70,
+            models: ['Replit Luna Code', 'Online AI'],
+            hourlyRequests: 6000,
+            weeklyRequests: 42000,
+            monthlyRequests: 180000,
+            tokenLimit: 200,
+            benefits: ['联机开发', '实时协作', '云运行'],
+            note: '在线编程体验 ($7/month)'
+        },
+        {
+            vendor: 'Replit AI (USD)',
+            vendorLink: 'https://replit.com/',
+            plan: 'Pro Developer',
+            type: 'coding-plan',
+            purchaseLink: 'https://replit.com/ai',
+            firstMonth: null,
+            monthly: 29,
+            quarterly: null,
+            yearly: 290,
+            models: ['Advanced Luna', 'Collaborative AI'],
+            hourlyRequests: 18000,
+            weeklyRequests: 126000,
+            monthlyRequests: 540000,
+            tokenLimit: 600,
+            benefits: ['高级AI', '无限制协作', '私有仓库'],
+            note: '团队协作 ($29/month)'
+        },
+        {
+            vendor: 'Codeium AI (USD)',
+            vendorLink: 'https://codeium.com/',
+            plan: 'Free Tier',
+            type: 'coding-plan',
+            purchaseLink: 'https://codeium.com/',
+            firstMonth: 0,
+            monthly: 0,
+            quarterly: 0,
+            yearly: 0,
+            models: ['Codeium Pro Model', 'Multi-Language'],
+            hourlyRequests: 1000,
+            weeklyRequests: 7000,
+            monthlyRequests: 30000,
+            tokenLimit: 30,
+            benefits: ['免费补全', '多语言', '快速响应'],
+            note: '个人免费版 (0USD)'
+        },
+        {
+            vendor: 'Codeium AI (USD)',
+            vendorLink: 'https://codeium.com/',
+            plan: 'Business Team',
+            type: 'coding-plan',
+            purchaseLink: 'https://codeium.com/',
+            firstMonth: null,
+            monthly: 12,
+            quarterly: null,
+            yearly: 120,
+            models: ['Enterprise Codeium', 'Custom Training'],
+            hourlyRequests: 12000,
+            weeklyRequests: 84000,
+            monthlyRequests: 360000,
+            tokenLimit: 400,
+            benefits: ['企业定制', '私有部署', '安全保证'],
+            note: '企业级需求 ($12/month)'
+        },
+        {
+            vendor: 'Amazon CodeWhisperer (USD)',
+            vendorLink: 'https://aws.amazon.com/codewhisperer/',
+            plan: 'Builder Pro',
+            type: 'coding-plan',
+            purchaseLink: 'https://aws.amazon.com/codewhisperer/pricing/',
+            firstMonth: null,
+            monthly: 19,
+            quarterly: null,
+            yearly: 190,
+            models: ['AWS Custom Code', 'Cloud Integration'],
+            hourlyRequests: 9000,
+            weeklyRequests: 63000,
+            monthlyRequests: 270000,
+            tokenLimit: 300,
+            benefits: ['云服务集成', '安全审核', '合规保障'],
+            note: 'AWS开发者 ($19/month)'
+        },
+        {
+            vendor: 'Google Duet AI (USD)',
+            vendorLink: 'https://workspace.google.com/ai/',
+            plan: 'Workspace Pro',
+            type: 'coding-plan',
+            purchaseLink: 'https://workspace.google.com/pricing',
+            firstMonth: null,
+            monthly: 30,
+            quarterly: null,
+            yearly: 300,
+            models: ['Gemini-Pro Code', 'Develop AI'],
+            hourlyRequests: 12000,
+            weeklyRequests: 84000,
+            monthlyRequests: 360000,
+            tokenLimit: 500,
+            benefits: ['办公开发串联', 'G-Suite集成', '跨应用AI'],
+            note: 'G Suite生态 ($30/month)'
+        },
+        {
+            vendor: '火山西引擎方舟 (CNY)',
             vendorLink: 'https://www.volcengine.com/',
             plan: '基础版',
             type: 'coding-plan',
@@ -64,10 +423,10 @@ const CONFIG = {
             monthlyRequests: 15000,
             tokenLimit: 100,
             benefits: ['免费额度', 'API调用'],
-            note: '适合个人开发者'
+            note: '个人开发者首选 (¥59/月)'
         },
         {
-            vendor: '火山引擎方舟',
+            vendor: '火山西引擎方舟 (CNY)',
             vendorLink: 'https://www.volcengine.com/',
             plan: '专业版',
             type: 'coding-plan',
@@ -82,10 +441,10 @@ const CONFIG = {
             monthlyRequests: 30000,
             tokenLimit: 300,
             benefits: ['免费额度', 'API调用', '优先响应'],
-            note: '适合中小团队'
+            note: '适合中小团队 (¥99/月)'
         },
         {
-            vendor: '火山引擎方舟',
+            vendor: '火山西引擎方舟 (CNY)',
             vendorLink: 'https://www.volcengine.com/',
             plan: '企业版',
             type: 'coding-plan',
@@ -100,10 +459,10 @@ const CONFIG = {
             monthlyRequests: 60000,
             tokenLimit: 1000,
             benefits: ['免费额度', 'API调用', '优先响应', '专属客服'],
-            note: '适合大型团队和企业'
+            note: '大型企业推荐 (¥299/月)'
         },
         {
-            vendor: '阿里云百炼',
+            vendor: '阿里云百炼 (CNY)',
             vendorLink: 'https://bailian.console.aliyun.com/',
             plan: '基础版',
             type: 'coding-plan',
@@ -118,10 +477,10 @@ const CONFIG = {
             monthlyRequests: 9000,
             tokenLimit: 80,
             benefits: ['免费额度', '阿里云生态'],
-            note: '适合个人开发者'
+            note: '个人开发者优选 (¥49/月)'
         },
         {
-            vendor: '阿里云百炼',
+            vendor: '阿里云百炼 (CNY)',
             vendorLink: 'https://bailian.console.aliyun.com/',
             plan: '专业版',
             type: 'coding-plan',
@@ -136,10 +495,10 @@ const CONFIG = {
             monthlyRequests: 24000,
             tokenLimit: 250,
             benefits: ['免费额度', '阿里云生态', '优先响应'],
-            note: '适合中小团队'
+            note: '中小团队适用 (¥89/月)'
         },
         {
-            vendor: '阿里云百炼',
+            vendor: '阿里云百炼 (CNY)',
             vendorLink: 'https://bailian.console.aliyun.com/',
             plan: '企业版',
             type: 'coding-plan',
@@ -154,10 +513,10 @@ const CONFIG = {
             monthlyRequests: 45000,
             tokenLimit: 800,
             benefits: ['免费额度', '阿里云生态', '优先响应', '专属客服'],
-            note: '适合大型团队和企业'
+            note: '大型团队适用 (¥269/月)'
         },
         {
-            vendor: '智谱AI',
+            vendor: '智谱AI (CNY)',
             vendorLink: 'https://open.bigmodel.cn/',
             plan: '基础版',
             type: 'coding-plan',
@@ -172,10 +531,10 @@ const CONFIG = {
             monthlyRequests: 12000,
             tokenLimit: 90,
             benefits: ['免费额度', 'API调用'],
-            note: '适合个人开发者'
+            note: '个人开发者适用 (¥69/月)'
         },
         {
-            vendor: '智谱AI',
+            vendor: '智谱AI (CNY)',
             vendorLink: 'https://open.bigmodel.cn/',
             plan: '专业版',
             type: 'coding-plan',
@@ -190,10 +549,10 @@ const CONFIG = {
             monthlyRequests: 27000,
             tokenLimit: 280,
             benefits: ['免费额度', 'API调用', '优先响应'],
-            note: '适合中小团队'
+            note: '中小团队适用 (¥119/月)'
         },
         {
-            vendor: '智谱AI',
+            vendor: '智谱AI (CNY)',
             vendorLink: 'https://open.bigmodel.cn/',
             plan: '企业版',
             type: 'coding-plan',
@@ -208,10 +567,10 @@ const CONFIG = {
             monthlyRequests: 54000,
             tokenLimit: 900,
             benefits: ['免费额度', 'API调用', '优先响应', '专属客服'],
-            note: '适合大型团队和企业'
+            note: '大型团队推荐 (¥289/月)'
         },
         {
-            vendor: 'Kimi',
+            vendor: 'Kimi平台 (CNY)',
             vendorLink: 'https://kimi.moonshot.cn/',
             plan: '免费版',
             type: 'coding-plan',
@@ -226,10 +585,10 @@ const CONFIG = {
             monthlyRequests: 3000,
             tokenLimit: 50,
             benefits: ['免费额度', '长文本处理'],
-            note: '适合日常使用和轻度开发'
+            note: '日常开发免费用 (0¥)'
         },
         {
-            vendor: 'Kimi',
+            vendor: 'Kimi平台 (CNY)',
             vendorLink: 'https://kimi.moonshot.cn/',
             plan: '专业版',
             type: 'coding-plan',
@@ -244,10 +603,10 @@ const CONFIG = {
             monthlyRequests: 15000,
             tokenLimit: 150,
             benefits: ['免费额度', '长文本处理', '优先响应'],
-            note: '适合个人开发者'
+            note: '个人开发优选 (¥49/月)'
         },
         {
-            vendor: 'MiniMax',
+            vendor: 'MiniMax (CNY)',
             vendorLink: 'https://www.minimaxi.com/',
             plan: '基础版',
             type: 'coding-plan',
@@ -262,10 +621,10 @@ const CONFIG = {
             monthlyRequests: 12000,
             tokenLimit: 100,
             benefits: ['免费额度', 'API调用'],
-            note: '适合个人开发者'
+            note: '个人开发者推荐 (¥59/月)'
         },
         {
-            vendor: 'MiniMax',
+            vendor: 'MiniMax (CNY)',
             vendorLink: 'https://www.minimaxi.com/',
             plan: '专业版',
             type: 'coding-plan',
@@ -280,7 +639,7 @@ const CONFIG = {
             monthlyRequests: 24000,
             tokenLimit: 250,
             benefits: ['免费额度', 'API调用', '优先响应'],
-            note: '适合中小团队'
+            note: '中小团队适用 (¥99/月)'
         }
     ]
 };

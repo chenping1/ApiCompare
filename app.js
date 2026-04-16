@@ -1,36 +1,33 @@
+// 状态管理
 let state = {
     plans: [],
     filteredPlans: [],
+    recommendations: {},
     filters: {
         vendors: [],
-        types: [],
-        models: [],
-        monthlyPriceMin: 0,
-        monthlyPriceMax: 500
+        priceMin: null,
+        priceMax: null,
+        region: 'all'
     },
     sort: {
         column: null,
-        direction: null
+        direction: 'asc'
     }
 };
 
-const MONTHLY_PRICE_MIN = 0;
-const MONTHLY_PRICE_MAX = 500;
-
+// 初始化应用
 document.addEventListener('DOMContentLoaded', () => {
     initApp();
 });
 
 function initApp() {
     loadConfig();
-    renderRecommendations();
     renderFilters();
     applyFilters();
     setupEventListeners();
-    setupSlider();
-    setupSettings();
 }
 
+// 加载配置
 function loadConfig() {
     if (typeof CONFIG === 'undefined') {
         console.error('CONFIG not loaded');
@@ -39,65 +36,48 @@ function loadConfig() {
     state.plans = CONFIG.plans || [];
     state.filteredPlans = [...state.plans];
     
-    const pageTitleEl = document.getElementById('pageTitle');
-    const updateDateEl = document.getElementById('updateDate');
-    const subtitleEl = document.getElementById('subtitle');
-    const modelsEl = document.getElementById('models');
-    
-    if (pageTitleEl) pageTitleEl.textContent = CONFIG.pageTitle || '';
-    if (updateDateEl) updateDateEl.textContent = '更新日期 ' + (CONFIG.updateDate || '');
-    if (subtitleEl) subtitleEl.textContent = CONFIG.subtitle || '';
-    if (modelsEl) modelsEl.textContent = CONFIG.models || '';
+    // 加载推荐信息到map
+    if (CONFIG.recommendations) {
+        CONFIG.recommendations.forEach(r => {
+            state.recommendations[r.name] = {
+                rating: r.rating,
+                reasons: r.reasons
+            };
+        });
+    }
 }
 
-function renderRecommendations() {
-    const container = document.getElementById('recommendations');
-    if (!container || typeof CONFIG === 'undefined' || !CONFIG.recommendations) return;
-    
-    container.innerHTML = CONFIG.recommendations.map(r => `
-        <div class="recommendation-card">
-            <div class="recommendation-header">
-                <a href="${r.link}" target="_blank" class="recommendation-name">${r.name}</a>
-                <div class="recommendation-rating">${'★'.repeat(Math.floor(r.rating))}${r.rating % 1 !== 0 ? '☆' : ''}</div>
-            </div>
-            <ul class="recommendation-reasons">
-                ${r.reasons.map(reason => `<li>${reason}</li>`).join('')}
-            </ul>
-        </div>
-    `).join('');
+// 获取平台的推荐信息
+function getRecommendation(vendor) {
+    const cleanVendor = vendor.replace(/\s*\((USD|CNY)\)/, '');
+    return state.recommendations[cleanVendor] || null;
 }
 
+// 渲染筛选选项
 function renderFilters() {
     if (!state.plans || state.plans.length === 0) return;
     
     const vendors = [...new Set(state.plans.map(p => p.vendor))];
-    const types = [...new Set(state.plans.map(p => p.type))];
-    const allModels = [...new Set(state.plans.flatMap(p => p.models))];
-
     renderCheckboxFilter('vendorCheckboxes', vendors, 'vendors');
-    renderCheckboxFilter('typeCheckboxes', types.map(t => ({ 
-        value: t, 
-        label: t === 'coding-plan' ? 'Coding Plan' : 'Token Plan' 
-    })), 'types');
-    renderCheckboxFilter('modelCheckboxes', allModels, 'models');
 }
 
+// 渲染复选框筛选
 function renderCheckboxFilter(containerId, items, filterKey) {
     const container = document.getElementById(containerId);
     if (!container) return;
     
-    container.innerHTML = items.map(item => {
-        const value = typeof item === 'object' ? item.value : item;
-        const label = typeof item === 'object' ? item.label : item;
-        return `
-            <div class="checkbox-item">
-                <input type="checkbox" id="${filterKey}-${value}" value="${value}" onchange="updateFilter('${filterKey}', '${value}', this.checked)">
-                <label for="${filterKey}-${value}">${label}</label>
-            </div>
-        `;
-    }).join('');
+    container.innerHTML = items.map(item => `
+        <div class="checkbox-item">
+            <input type="checkbox" 
+                   id="${filterKey}-${item}" 
+                   value="${item}" 
+                   onchange="updateFilter('${filterKey}', '${item}', this.checked)">
+            <label for="${filterKey}-${item}">${item.replace(/\s*\((USD|CNY)\)/, '')}</label>
+        </div>
+    `).join('');
 }
 
+// 更新筛选
 function updateFilter(filterKey, value, checked) {
     if (checked) {
         if (!state.filters[filterKey].includes(value)) {
@@ -106,53 +86,48 @@ function updateFilter(filterKey, value, checked) {
     } else {
         state.filters[filterKey] = state.filters[filterKey].filter(v => v !== value);
     }
-    updateFilterCount(filterKey);
-    applyFilters();
 }
 
-function updateFilterCount(filterKey) {
-    const count = state.filters[filterKey].length;
-    let countElId = filterKey.replace(/s$/, 'Count');
-    if (filterKey === 'vendors') countElId = 'vendorCount';
-    if (filterKey === 'types') countElId = 'typeCount';
-    if (filterKey === 'models') countElId = 'modelCount';
-    
-    const countEl = document.getElementById(countElId);
-    if (countEl) {
-        countEl.style.display = count > 0 ? 'inline' : 'none';
-        countEl.textContent = count;
-    }
-}
-
+// 应用筛选
 function applyFilters() {
     if (!state.plans || state.plans.length === 0) {
-        if (typeof CONFIG !== 'undefined' && CONFIG.plans) {
-            state.plans = CONFIG.plans;
-        } else {
-            renderTable();
-            return;
-        }
+        renderTable();
+        return;
     }
     
     let filtered = [...state.plans];
-
+    
+    // 国内/国外筛选
+    if (state.filters.region !== 'all') {
+        filtered = filtered.filter(p => {
+            if (state.filters.region === 'domestic') {
+                return p.vendor.includes('(CNY)');
+            } else if (state.filters.region === 'foreign') {
+                return p.vendor.includes('(USD)');
+            }
+            return true;
+        });
+    }
+    
+    // 平台筛选
     if (state.filters.vendors.length > 0) {
         filtered = filtered.filter(p => state.filters.vendors.includes(p.vendor));
     }
-
-    if (state.filters.types.length > 0) {
-        filtered = filtered.filter(p => state.filters.types.includes(p.type));
+    
+    // 价格筛选
+    const priceMin = state.filters.priceMin;
+    const priceMax = state.filters.priceMax;
+    
+    if (priceMin !== null || priceMax !== null) {
+        filtered = filtered.filter(p => {
+            const price = p.monthly || 0;
+            if (priceMin !== null && price < priceMin) return false;
+            if (priceMax !== null && price > priceMax) return false;
+            return true;
+        });
     }
-
-    if (state.filters.models.length > 0) {
-        filtered = filtered.filter(p => p.models.some(m => state.filters.models.includes(m)));
-    }
-
-    filtered = filtered.filter(p => {
-        const price = p.monthly || 0;
-        return price >= state.filters.monthlyPriceMin && price <= state.filters.monthlyPriceMax;
-    });
-
+    
+    // 排序
     if (state.sort.column) {
         filtered.sort((a, b) => {
             let aVal = a[state.sort.column];
@@ -162,68 +137,129 @@ function applyFilters() {
             if (bVal === null || bVal === undefined) bVal = 0;
             
             if (typeof aVal === 'string') {
-                return state.sort.direction === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+                return state.sort.direction === 'asc' ? 
+                    aVal.localeCompare(bVal) : 
+                    bVal.localeCompare(aVal);
             }
             return state.sort.direction === 'asc' ? aVal - bVal : bVal - aVal;
         });
     }
-
+    
     state.filteredPlans = filtered;
     renderTable();
 }
 
+// 渲染表格
 function renderTable() {
     const tbody = document.getElementById('plansTableBody');
     const emptyState = document.getElementById('emptyState');
     const displayCountEl = document.getElementById('displayCount');
     const totalCountEl = document.getElementById('totalCount');
     
+    // 更新计数
     if (displayCountEl) displayCountEl.textContent = state.filteredPlans.length;
     if (totalCountEl) totalCountEl.textContent = state.plans.length;
-
+    
     if (!tbody) return;
-
+    
+    // 空状态处理
     if (state.filteredPlans.length === 0) {
         tbody.innerHTML = '';
         if (emptyState) emptyState.style.display = 'block';
         return;
     }
-
+    
     if (emptyState) emptyState.style.display = 'none';
+    
+    // 渲染表格内容
     tbody.innerHTML = state.filteredPlans.map(plan => `
         <tr>
-            <td class="sticky-first">
-                <a href="${plan.vendorLink}" target="_blank" class="vendor-name">${plan.vendor}</a>
+            <td class="sticky-col">
+                <span class="vendor-name">${plan.vendor.replace(/\s*\((USD|CNY)\)/, '')}</span>
             </td>
-            <td class="sticky-second"><span class="plan-name">${plan.plan}</span></td>
+            <td class="sticky-col-2">
+                <span class="plan-name">${plan.plan}</span>
+            </td>
+            <td>${formatPrice(plan.monthly, plan.vendor)}</td>
+            <td>${formatPrice(plan.quarterly, plan.vendor)}</td>
+            <td>${formatPrice(plan.yearly, plan.vendor)}</td>
+            <td>${formatRequests(plan.monthlyRequests)}</td>
+            <td>${formatToken(plan.tokenLimit)}</td>
             <td>
-                <span class="type-tag ${plan.type}">${plan.type === 'coding-plan' ? 'Coding Plan' : 'Token Plan'}</span>
+                <div class="model-tags">
+                    ${plan.models.slice(0, 3).map(m => `
+                        <span class="model-tag">${m}</span>
+                    `).join('')}
+                </div>
             </td>
             <td>
-                <a href="${plan.purchaseLink}" target="_blank" class="action-btn">购买</a>
+                <a href="${plan.purchaseLink}" target="_blank" class="action-btn">
+                    直达链接
+                </a>
             </td>
-            <td>${formatPrice(plan.firstMonth)}</td>
-            <td>${formatPrice(plan.monthly)}</td>
-            <td>${formatPrice(plan.quarterly)}</td>
-            <td>${formatPrice(plan.yearly)}</td>
-            <td>${plan.models.map(m => `<span class="model-tag">${m}</span>`).join('')}</td>
-            <td>${plan.hourlyRequests} 次</td>
-            <td>${plan.weeklyRequests} 次</td>
-            <td>${plan.monthlyRequests} 次</td>
-            <td>${plan.tokenLimit} 百万</td>
-            <td>${plan.benefits.map(b => `<span class="benefit">${b}</span>`).join('')}</td>
-            <td><span class="note">${plan.note}</span></td>
+            <td class="notes-col">
+                ${formatNoteWithRecommendation(plan)}
+            </td>
         </tr>
     `).join('');
 }
 
-function formatPrice(price) {
-    if (price === null || price === undefined) return '-';
-    if (price === 0) return '免费';
-    return `<span class="price">¥${price}</span>`;
+// 格式化备注+推荐信息
+function formatNoteWithRecommendation(plan) {
+    const recommendation = getRecommendation(plan.vendor);
+    let content = '<div class="note-content">';
+    
+    // 显示评分（如果有）
+    if (recommendation && recommendation.rating) {
+        const fullStars = Math.floor(recommendation.rating);
+        const hasHalfStar = recommendation.rating % 1 !== 0;
+        content += `<span class="rating">${'★'.repeat(fullStars)}${hasHalfStar ? '☆' : ''}</span>`;
+    }
+    
+    // 显示推荐理由（如果有）
+    if (recommendation && recommendation.reasons && recommendation.reasons.length > 0) {
+        content += '<div class="reasons-group">';
+        recommendation.reasons.slice(0, 2).forEach(reason => {
+            content += `<span class="reason">${reason.replace(/\s*\((USD|CNY)\)/, '')}</span>`;
+        });
+        content += '</div>';
+    }
+    
+    // 显示原备注
+    if (plan.note) {
+        content += `<span class="note">${plan.note}</span>`;
+    }
+    
+    content += '</div>';
+    return content || '<span class="note">-</span>';
 }
 
+// 格式化价格
+function formatPrice(price, vendor) {
+    if (price === null || price === undefined) return '-';
+    if (price === 0) return '<span class="price">免费</span>';
+    const symbol = vendor && vendor.includes('(USD)') ? '$' : '¥';
+    return `<span class="price">${symbol}${price}</span>`;
+}
+
+// 格式化请求数
+function formatRequests(count) {
+    if (!count) return '-';
+    if (count >= 10000) {
+        return `${Math.floor(count / 10000)}万`;
+    }
+    return `${count}`;
+}
+
+// 格式化Token
+function formatToken(limit) {
+    if (!limit) return '-';
+    return `${limit}M`;
+}
+
+// 设置事件监听
 function setupEventListeners() {
+    // 下拉菜单切换
     const dropdowns = document.querySelectorAll('.filter-dropdown');
     dropdowns.forEach(dropdown => {
         const btn = dropdown.querySelector('.filter-btn');
@@ -231,17 +267,38 @@ function setupEventListeners() {
         
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
+            const isOpen = menu.classList.contains('show');
             closeAllDropdowns();
-            menu.classList.add('show');
-            btn.classList.add('active');
+            if (!isOpen) {
+                menu.classList.add('show');
+                btn.classList.add('active');
+            }
         });
     });
-
+    
+    // 点击其他区域关闭下拉菜单
     document.addEventListener('click', () => {
         closeAllDropdowns();
     });
-
-    document.querySelectorAll('th.sortable').forEach(th => {
+    
+    // 价格输入
+    const priceMinInput = document.getElementById('priceMin');
+    const priceMaxInput = document.getElementById('priceMax');
+    
+    if (priceMinInput) {
+        priceMinInput.addEventListener('input', (e) => {
+            state.filters.priceMin = e.target.value ? parseInt(e.target.value) : null;
+        });
+    }
+    
+    if (priceMaxInput) {
+        priceMaxInput.addEventListener('input', (e) => {
+            state.filters.priceMax = e.target.value ? parseInt(e.target.value) : null;
+        });
+    }
+    
+    // 排序
+    document.querySelectorAll('th[data-sort]').forEach(th => {
         th.addEventListener('click', () => {
             const column = th.dataset.sort;
             handleSort(column);
@@ -249,6 +306,7 @@ function setupEventListeners() {
     });
 }
 
+// 关闭所有下拉菜单
 function closeAllDropdowns() {
     document.querySelectorAll('.dropdown-menu').forEach(menu => {
         menu.classList.remove('show');
@@ -258,158 +316,88 @@ function closeAllDropdowns() {
     });
 }
 
+// 处理排序
 function handleSort(column) {
     const th = document.querySelector(`th[data-sort="${column}"]`);
+    if (!th) return;
     
-    document.querySelectorAll('th.sortable').forEach(t => {
-        t.classList.remove('sort-asc', 'sort-desc');
+    // 清除其他列的排序状态
+    document.querySelectorAll('th[data-sort]').forEach(t => {
+        t.classList.remove('asc', 'desc');
     });
-
+    
+    // 切换排序方向
     if (state.sort.column === column) {
         state.sort.direction = state.sort.direction === 'asc' ? 'desc' : 'asc';
     } else {
         state.sort.column = column;
         state.sort.direction = 'asc';
     }
-
-    th.classList.add(state.sort.direction === 'asc' ? 'sort-asc' : 'sort-desc');
+    
+    // 更新排序图标
+    th.classList.add(state.sort.direction);
     applyFilters();
 }
 
-function setupSlider() {
-    const slider = document.querySelector('#monthlyPriceDropdown .price-slider');
-    const thumbMin = document.getElementById('monthlyPriceThumbMin');
-    const thumbMax = document.getElementById('monthlyPriceThumbMax');
-    const range = document.getElementById('monthlyPriceRange');
-    const minDisplay = document.getElementById('monthlyPriceMin');
-    const maxDisplay = document.getElementById('monthlyPriceMax');
-
-    let activeThumb = null;
-
-    function updateSlider() {
-        const minPercent = ((state.filters.monthlyPriceMin - MONTHLY_PRICE_MIN) / (MONTHLY_PRICE_MAX - MONTHLY_PRICE_MIN)) * 100;
-        const maxPercent = ((state.filters.monthlyPriceMax - MONTHLY_PRICE_MIN) / (MONTHLY_PRICE_MAX - MONTHLY_PRICE_MIN)) * 100;
-        
-        thumbMin.style.left = minPercent + '%';
-        thumbMax.style.left = maxPercent + '%';
-        range.style.left = minPercent + '%';
-        range.style.width = (maxPercent - minPercent) + '%';
-        
-        minDisplay.textContent = '¥' + state.filters.monthlyPriceMin;
-        maxDisplay.textContent = '¥' + state.filters.monthlyPriceMax;
-    }
-
-    updateSlider();
-
-    function handleDrag(e) {
-        if (!activeThumb) return;
-        
-        const rect = slider.getBoundingClientRect();
-        let percent = ((e.clientX - rect.left) / rect.width) * 100;
-        percent = Math.max(0, Math.min(100, percent));
-        
-        let value = Math.round((percent / 100) * (MONTHLY_PRICE_MAX - MONTHLY_PRICE_MIN) + MONTHLY_PRICE_MIN);
-        
-        if (activeThumb.dataset.type === 'min') {
-            value = Math.min(value, state.filters.monthlyPriceMax - 10);
-            state.filters.monthlyPriceMin = value;
-        } else {
-            value = Math.max(value, state.filters.monthlyPriceMin + 10);
-            state.filters.monthlyPriceMax = value;
-        }
-
-        const countEl = document.getElementById('monthlyPriceCount');
-        if (state.filters.monthlyPriceMin > MONTHLY_PRICE_MIN || state.filters.monthlyPriceMax < MONTHLY_PRICE_MAX) {
-            countEl.style.display = 'inline';
-        } else {
-            countEl.style.display = 'none';
-        }
-
-        updateSlider();
-        applyFilters();
-    }
-
-    [thumbMin, thumbMax].forEach(thumb => {
-        thumb.addEventListener('mousedown', (e) => {
-            e.preventDefault();
-            activeThumb = thumb;
-            document.addEventListener('mousemove', handleDrag);
-            document.addEventListener('mouseup', () => {
-                activeThumb = null;
-                document.removeEventListener('mousemove', handleDrag);
-            }, { once: true });
-        });
-    });
-}
-
-function setupSettings() {
-    const btn = document.getElementById('settingsBtn');
-    const panel = document.getElementById('settingsPanel');
-    const toggle = document.getElementById('ultraWideToggle');
-
-    btn.addEventListener('click', () => {
-        panel.hidden = !panel.hidden;
-    });
-
-    toggle.addEventListener('change', () => {
-        if (toggle.checked) {
-            document.body.style.padding = '60px 40px';
-            document.querySelector('.container').style.maxWidth = '1800px';
-        } else {
-            document.body.style.padding = '60px 120px';
-            document.querySelector('.container').style.maxWidth = '1400px';
-        }
-    });
-}
-
+// 重置平台筛选
 function resetVendorFilter() {
     state.filters.vendors = [];
     document.querySelectorAll('#vendorCheckboxes input').forEach(cb => cb.checked = false);
-    updateFilterCount('vendors');
     applyFilters();
 }
 
-function resetTypeFilter() {
-    state.filters.types = [];
-    document.querySelectorAll('#typeCheckboxes input').forEach(cb => cb.checked = false);
-    updateFilterCount('types');
-    applyFilters();
-}
-
-function resetModelFilter() {
-    state.filters.models = [];
-    document.querySelectorAll('#modelCheckboxes input').forEach(cb => cb.checked = false);
-    updateFilterCount('models');
-    applyFilters();
-}
-
-function resetMonthlyPriceFilter() {
-    state.filters.monthlyPriceMin = MONTHLY_PRICE_MIN;
-    state.filters.monthlyPriceMax = MONTHLY_PRICE_MAX;
-    document.getElementById('monthlyPriceCount').style.display = 'none';
-    applyFilters();
+// 重置价格筛选
+function resetPriceFilter() {
+    state.filters.priceMin = null;
+    state.filters.priceMax = null;
     
-    const thumbMin = document.getElementById('monthlyPriceThumbMin');
-    const thumbMax = document.getElementById('monthlyPriceThumbMax');
-    const range = document.getElementById('monthlyPriceRange');
-    thumbMin.style.left = '0%';
-    thumbMax.style.left = '100%';
-    range.style.left = '0%';
-    range.style.width = '100%';
-    document.getElementById('monthlyPriceMin').textContent = '¥0';
-    document.getElementById('monthlyPriceMax').textContent = '¥500';
+    const priceMinInput = document.getElementById('priceMin');
+    const priceMaxInput = document.getElementById('priceMax');
+    
+    if (priceMinInput) priceMinInput.value = '';
+    if (priceMaxInput) priceMaxInput.value = '';
+    
+    applyFilters();
 }
 
+// 重置所有筛选
 function resetAllFilters() {
-    resetVendorFilter();
-    resetTypeFilter();
-    resetModelFilter();
-    resetMonthlyPriceFilter();
+    state.filters.vendors = [];
+    state.filters.priceMin = null;
+    state.filters.priceMax = null;
+    state.filters.region = 'all';
+    state.sort = { column: null, direction: 'asc' };
     
-    state.sort = { column: null, direction: null };
-    document.querySelectorAll('th.sortable').forEach(th => {
-        th.classList.remove('sort-asc', 'sort-desc');
+    // 清除所有复选框
+    document.querySelectorAll('#vendorCheckboxes input').forEach(cb => cb.checked = false);
+    
+    // 清除价格输入
+    const priceMinInput = document.getElementById('priceMin');
+    const priceMaxInput = document.getElementById('priceMax');
+    if (priceMinInput) priceMinInput.value = '';
+    if (priceMaxInput) priceMaxInput.value = '';
+    
+    // 清除排序状态
+    document.querySelectorAll('th[data-sort]').forEach(th => {
+        th.classList.remove('asc', 'desc');
     });
     
+    // 重置国内/国外按钮
+    updateRegionButtons('all');
+    
     applyFilters();
+}
+
+// 国内/国外筛选
+function filterByRegion(region) {
+    state.filters.region = region;
+    updateRegionButtons(region);
+    applyFilters();
+}
+
+// 更新地区radio选中状态
+function updateRegionButtons(activeRegion) {
+    document.querySelectorAll('input[name="region"]').forEach(radio => {
+        radio.checked = radio.value === activeRegion;
+    });
 }
